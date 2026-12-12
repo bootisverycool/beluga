@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    border-color: #27272a;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #09090b;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
+  }
+}
+
+@layer components {
+  .input-dark {
+    @apply w-full bg-[#09090b] border border-[#27272a] rounded-md px-3 py-1.5 text-sm text-white placeholder-[#52525b] focus:outline-none focus:border-[#3b82f6] transition-colors;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#2563eb] text-white font-medium text-xs hover:bg-[#1d4ed8] active:bg-[#1e40af] transition-colors disabled:opacity-40 disabled:pointer-events-none;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#18181b] text-white border border-[#27272a] font-medium text-xs hover:bg-[#27272a] hover:border-[#3f3f46] transition-colors disabled:opacity-40 disabled:pointer-events-none;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-[#a1a1aa] hover:text-white hover:bg-[#18181b] text-xs transition-colors disabled:opacity-40 disabled:pointer-events-none;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-transparent text-zinc-300 border border-[#27272a] font-medium text-xs hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors disabled:opacity-40 disabled:pointer-events-none;
+  }
+}
