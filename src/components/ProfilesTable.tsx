@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import {
   Copy,
   Edit3,
+  Eye,
   Play,
   Plus,
   Search,
@@ -35,6 +36,25 @@ const DEFAULT_STATUS_COLORS: Record<string, string> = {
 };
 
 const SKIP_DELETE_CONFIRM_KEY = "beluga_skip_delete_confirm";
+const HIDDEN_NOTES_KEY = "beluga_hidden_notes";
+
+function readHiddenNoteIds(): string[] {
+  try {
+    const raw = localStorage.getItem(HIDDEN_NOTES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function maskNote(note: string): string {
+  const length = Math.min(Math.max(note.trim().length, 6), 18);
+  return "*".repeat(length);
+}
 
 export const ProfilesTable: React.FC<ProfilesTableProps> = ({
   profiles,
@@ -58,6 +78,7 @@ export const ProfilesTable: React.FC<ProfilesTableProps> = ({
   const [bulkTagInput, setBulkTagInput] = useState("");
   const [showBulkTag, setShowBulkTag] = useState(false);
   const [openStatusMenuId, setOpenStatusMenuId] = useState<string | null>(null);
+  const [hiddenNoteIds, setHiddenNoteIds] = useState<string[]>(readHiddenNoteIds);
 
   // Delete confirmation modal state
   const [pendingDeleteIds, setPendingDeleteIds] = useState<string[] | null>(
@@ -85,11 +106,21 @@ export const ProfilesTable: React.FC<ProfilesTableProps> = ({
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
-        p.notes.toLowerCase().includes(q) ||
+        (!hiddenNoteIds.includes(p.id) && p.notes.toLowerCase().includes(q)) ||
         p.tags.some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [profiles, search, selectedTag, selectedStatus]);
+  }, [profiles, search, selectedTag, selectedStatus, hiddenNoteIds]);
+
+  const toggleNoteHidden = (id: string) => {
+    setHiddenNoteIds((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((hiddenId) => hiddenId !== id)
+        : [...prev, id];
+      localStorage.setItem(HIDDEN_NOTES_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
 
   const toggleSelectAll = () => {
     if (selectedIds.length === filtered.length && filtered.length > 0) {
@@ -401,8 +432,42 @@ export const ProfilesTable: React.FC<ProfilesTableProps> = ({
                         )}
                       </div>
                     </td>
-                    <td className="py-3 px-3 max-w-[200px] truncate text-[#a1a1aa]">
-                      {p.notes || <span className="text-[#52525b]">—</span>}
+                    <td className="py-3 px-3 max-w-[220px]">
+                      {p.notes ? (
+                        <div className="group flex items-center gap-1.5 min-w-0">
+                          <span
+                            className={`truncate ${
+                              hiddenNoteIds.includes(p.id)
+                                ? "font-mono tracking-wider text-[#71717a]"
+                                : "text-[#a1a1aa]"
+                            }`}
+                          >
+                            {hiddenNoteIds.includes(p.id)
+                              ? maskNote(p.notes)
+                              : p.notes}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => toggleNoteHidden(p.id)}
+                            className="shrink-0 p-0.5 rounded text-[#71717a] opacity-0 group-hover:opacity-100 hover:text-white focus-visible:opacity-100 transition-opacity"
+                            title={
+                              hiddenNoteIds.includes(p.id)
+                                ? "Show note"
+                                : "Hide note"
+                            }
+                            aria-label={
+                              hiddenNoteIds.includes(p.id)
+                                ? "Show note"
+                                : "Hide note"
+                            }
+                            aria-pressed={hiddenNoteIds.includes(p.id)}
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-[#52525b]">—</span>
+                      )}
                     </td>
                     <td className="py-3 pl-3 pr-5">
                       <div className="flex items-center justify-start gap-1.5">
